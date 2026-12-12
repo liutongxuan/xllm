@@ -19,6 +19,7 @@ limitations under the License.
 #include <optional>
 #include <string>
 
+#include "core/framework/config/eplb_config.h"
 #include "core/framework/config/execution_config.h"
 #include "core/framework/config/model_config.h"
 #include "core/framework/config/parallel_config.h"
@@ -91,6 +92,9 @@ TEST(NpuCpCapabilityTest, VlmNativeDcpUsesTextDecoderLimits) {
       .expert_parallel_degree(1)
       .host_blocks_factor(0.0)
       .enable_fia_decode(/*value=*/true);
+  EPLBConfig eplb_config;
+  eplb_config.enable_eplb(/*value=*/true);
+  options.resolve_eplb_options(eplb_config);
   EXPECT_EQ(validate_context_parallel_config(options, kVlmEngine, kQwen35Text),
             validate_context_parallel_config(options, kLlmEngine, kQwen35Text));
   EXPECT_EQ(validate_context_parallel_config(options, kVlmEngine, kQwen35Text)
@@ -99,6 +103,14 @@ TEST(NpuCpCapabilityTest, VlmNativeDcpUsesTextDecoderLimits) {
   EXPECT_EQ(validate_context_parallel_config(options, kVlmEngine, kQwen35)
                 .has_value(),
             Platform::is_ascend950());
+
+  Options with_eplb = options;
+  with_eplb.enable_eplb(/*value=*/true);
+  with_eplb.resolve_eplb_options(eplb_config);
+  EXPECT_TRUE(
+      validate_context_parallel_config(with_eplb, kVlmEngine, kQwen35Text)
+          .has_value());
+
   options.enable_fia_decode(/*value=*/false);
   execution_config.enable_fia_decode(/*value=*/true);
   const std::string expected_error =

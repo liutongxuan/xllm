@@ -20,6 +20,7 @@ limitations under the License.
 #include <limits>
 
 #include "core/common/prefill_policy.h"
+#include "core/framework/config/eplb_config.h"
 #include "core/framework/config/execution_config.h"
 #include "core/framework/config/kv_cache_config.h"
 #include "core/framework/config/load_config.h"
@@ -52,6 +53,30 @@ void Options::resolve_prefill_options() {
     enable_chunked_prefill(false);
     enable_prefix_cache(false);
   }
+}
+
+void Options::resolve_eplb_options(const EPLBConfig& startup_config) {
+  eplb_controller_config_.enabled = startup_config.enable_eplb();
+  auto& policy = eplb_controller_config_.policy;
+  policy.redundant_experts_num = startup_config.redundant_experts_num();
+  policy.eplb_update_interval = startup_config.eplb_update_interval();
+  policy.eplb_min_peak_load_improvement =
+      startup_config.eplb_min_peak_load_improvement();
+  policy.eplb_prepare_timeout_seconds =
+      startup_config.eplb_prepare_timeout_seconds();
+  policy.eplb_policy_kind = startup_config.eplb_policy_kind();
+  eplb_use_decode_only_load_ = startup_config.eplb_use_decode_only_load();
+#if defined(USE_NPU)
+  eplb_controller_config_.enabled =
+      enable_eplb().value_or(eplb_controller_config_.enabled);
+  policy.redundant_experts_num =
+      redundant_experts_num().value_or(policy.redundant_experts_num);
+  policy.eplb_update_interval =
+      eplb_update_interval().value_or(policy.eplb_update_interval);
+  policy.eplb_min_peak_load_improvement =
+      eplb_min_peak_load_improvement().value_or(
+          policy.eplb_min_peak_load_improvement);
+#endif
 }
 
 void Options::validate() const {

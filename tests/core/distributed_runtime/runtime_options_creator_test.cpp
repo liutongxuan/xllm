@@ -85,8 +85,9 @@ TEST_P(RuntimeOptionsCreatorTest, CopiesResolvedEplbPolicyAndWorkerSettings) {
       .eplb_policy_kind("greedy")
       .eplb_use_decode_only_load(true);
 
-  const runtime::Options actual = create_runtime_options(options_, {});
+  options_.resolve_eplb_options(config);
   config.enable_eplb(false).redundant_experts_num(0);
+  const runtime::Options actual = create_runtime_options(options_, {});
 
   const auto& controller = actual.eplb_controller_config();
   EXPECT_TRUE(controller.enabled);
@@ -99,6 +100,54 @@ TEST_P(RuntimeOptionsCreatorTest, CopiesResolvedEplbPolicyAndWorkerSettings) {
   EXPECT_TRUE(worker.enabled);
   EXPECT_EQ(worker.redundant_experts_num, 2);
   EXPECT_TRUE(worker.use_decode_only_load);
+}
+
+TEST_P(RuntimeOptionsCreatorTest, EplbOverridesBelongToOneInstance) {
+  EPLBConfig& config = EPLBConfig::get_instance();
+  config.enable_eplb(/*value=*/true)
+      .redundant_experts_num(/*value=*/4)
+      .eplb_update_interval(/*value=*/17)
+      .eplb_min_peak_load_improvement(/*value=*/0.25);
+
+  options_.enable_eplb(/*value=*/false)
+      .redundant_experts_num(/*value=*/0)
+      .eplb_update_interval(/*value=*/0)
+      .eplb_min_peak_load_improvement(/*value=*/0.0);
+  options_.resolve_eplb_options(config);
+  Options inherited;
+  inherited.resolve_eplb_options(config);
+  const runtime::Options overridden = create_runtime_options(options_, {});
+  const runtime::Options baseline = create_runtime_options(inherited, {});
+  const EplbControllerConfig& controller = overridden.eplb_controller_config();
+  const EplbWorkerConfig& worker = overridden.eplb_worker_config();
+
+#if defined(USE_NPU)
+  EXPECT_FALSE(controller.enabled);
+  EXPECT_EQ(controller.policy.redundant_experts_num, 0);
+  EXPECT_EQ(controller.policy.eplb_update_interval, 0);
+  EXPECT_DOUBLE_EQ(controller.policy.eplb_min_peak_load_improvement, 0.0);
+  EXPECT_FALSE(worker.enabled);
+  EXPECT_EQ(worker.redundant_experts_num, 0);
+#else
+  EXPECT_TRUE(controller.enabled);
+  EXPECT_EQ(controller.policy.redundant_experts_num, 4);
+  EXPECT_EQ(controller.policy.eplb_update_interval, 17);
+  EXPECT_DOUBLE_EQ(controller.policy.eplb_min_peak_load_improvement, 0.25);
+  EXPECT_TRUE(worker.enabled);
+  EXPECT_EQ(worker.redundant_experts_num, 4);
+#endif
+
+  EXPECT_TRUE(baseline.eplb_worker_config().enabled);
+  EXPECT_EQ(baseline.eplb_worker_config().redundant_experts_num, 4);
+  EXPECT_TRUE(baseline.eplb_controller_config().enabled);
+  EXPECT_EQ(baseline.eplb_controller_config().policy.eplb_update_interval, 17);
+  EXPECT_DOUBLE_EQ(
+      baseline.eplb_controller_config().policy.eplb_min_peak_load_improvement,
+      0.25);
+  EXPECT_TRUE(config.enable_eplb());
+  EXPECT_EQ(config.redundant_experts_num(), 4);
+  EXPECT_EQ(config.eplb_update_interval(), 17);
+  EXPECT_DOUBLE_EQ(config.eplb_min_peak_load_improvement(), 0.25);
 }
 
 TEST_P(RuntimeOptionsCreatorTest, PreservesDisaggregatedPdIdentity) {

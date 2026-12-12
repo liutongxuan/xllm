@@ -66,7 +66,7 @@ std::optional<std::string> validate_context_parallel_config(
     const bool supported_runtime =
         (engine_type == EngineType::LLM || engine_type == EngineType::VLM) &&
         options.task_type() == "generate" && options.ep_size() == 1 &&
-        !options.enable_eplb().value_or(eplb_config.enable_eplb()) &&
+        !options.eplb_controller_config().enabled &&
         options.expert_parallel_degree().value_or(
             eplb_config.expert_parallel_degree()) <= 1 &&
         options.is_local() &&

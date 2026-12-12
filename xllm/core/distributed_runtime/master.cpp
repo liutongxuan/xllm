@@ -117,6 +117,7 @@ Master::Master(const Options& options)
     : options_(options), rate_limiter_(options.max_concurrent_requests()) {
   options_.validate();
   options_.resolve_prefill_options();
+  options_.resolve_eplb_options(EPLBConfig::get_instance());
   // Multi-process serving runs one worker per process. Select one runtime
   // logical device from the process-visible devices while keeping node_rank as
   // the global distributed identity.
@@ -162,19 +163,6 @@ Master::Master(const Options& options)
   if (options.expert_parallel_degree().has_value()) {
     eplb_config.expert_parallel_degree(
         options.expert_parallel_degree().value());
-  }
-  if (options.enable_eplb().has_value()) {
-    eplb_config.enable_eplb(options.enable_eplb().value());
-  }
-  if (options.redundant_experts_num().has_value()) {
-    eplb_config.redundant_experts_num(options.redundant_experts_num().value());
-  }
-  if (options.eplb_update_interval().has_value()) {
-    eplb_config.eplb_update_interval(options.eplb_update_interval().value());
-  }
-  if (options.eplb_min_peak_load_improvement().has_value()) {
-    eplb_config.eplb_min_peak_load_improvement(
-        options.eplb_min_peak_load_improvement().value());
   }
 #endif
 

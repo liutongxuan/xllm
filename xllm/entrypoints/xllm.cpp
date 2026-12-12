@@ -177,11 +177,6 @@ Options create_options(const std::string& instance_name, bool is_local) {
       .max_concurrent_requests(service_config.max_concurrent_requests())
       .enable_json_object_output(service_config.enable_json_object_output())
       .communication_backend(parallel_config.communication_backend())
-      .enable_eplb(eplb_config.enable_eplb())
-      .redundant_experts_num(eplb_config.redundant_experts_num())
-      .eplb_update_interval(eplb_config.eplb_update_interval())
-      .eplb_min_peak_load_improvement(
-          eplb_config.eplb_min_peak_load_improvement())
       .rank_tablefile(eplb_config.rank_tablefile())
       .expert_parallel_degree(eplb_config.expert_parallel_degree())
       .enable_chunked_prefill(scheduler_config.enable_chunked_prefill())

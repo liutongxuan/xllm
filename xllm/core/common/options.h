@@ -26,9 +26,11 @@ limitations under the License.
 
 #include "common/macros.h"
 #include "common/types.h"
+#include "core/framework/eplb/eplb_options.h"
 
 namespace xllm {
 
+class EPLBConfig;
 struct DecodeGraphWarmupConfig;
 
 class Options {
@@ -42,6 +44,15 @@ class Options {
   void validate(std::string_view model_type) const;
 
   void resolve_prefill_options();
+
+  // Snapshot the startup EPLB configuration before runtime assembly.
+  void resolve_eplb_options(const EPLBConfig& startup_config);
+
+  const EplbControllerConfig& eplb_controller_config() const {
+    return eplb_controller_config_;
+  }
+
+  bool eplb_use_decode_only_load() const { return eplb_use_decode_only_load_; }
 
   DecodeGraphWarmupConfig decode_graph_warmup_config() const;
 
@@ -127,6 +138,7 @@ class Options {
 
   PROPERTY(bool, enable_json_object_output) = true;
 
+  // API overrides applied to the startup EPLB configuration on NPU.
   PROPERTY(std::optional<bool>, enable_eplb);
 
   PROPERTY(std::optional<int32_t>, redundant_experts_num);
@@ -337,6 +349,10 @@ class Options {
   PROPERTY(int32_t, request_queue_size) = 100000;
 
   PROPERTY(MasterStatus, master_status) = MasterStatus::WAKEUP;
+
+ private:
+  EplbControllerConfig eplb_controller_config_;
+  bool eplb_use_decode_only_load_ = false;
 };
 
 }  // namespace xllm
