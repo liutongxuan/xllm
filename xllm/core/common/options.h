@@ -100,6 +100,8 @@ class Options {
 
   PROPERTY(bool, enable_prefix_cache) = true;
 
+  PROPERTY(bool, enable_in_batch_prefix_cache) = false;
+
   // maximum encoder cache size in MB (0 disables encoder cache)
   PROPERTY(int64_t, max_encoder_cache_size) = 0;
 
@@ -138,6 +140,8 @@ class Options {
 
   // thread num to handle requests
   PROPERTY(size_t, num_request_handling_threads) = 4;
+
+  PROPERTY(int32_t, num_response_handling_threads) = 4;
 
   PROPERTY(int32_t, max_concurrent_requests) = 200;
 
@@ -254,6 +258,8 @@ class Options {
   PROPERTY(bool, enable_fabric_prefill_offload) = true;
 
   PROPERTY(bool, enable_kvcache_store) = false;
+
+  PROPERTY(bool, enable_control_h2d_block_num) = false;
 
   PROPERTY(std::string, store_backend) = "mooncake";
   PROPERTY(std::string, store_protocol) = "tcp";

@@ -56,6 +56,10 @@ PYBIND11_MODULE(xllm_export, m) {
       .def_readwrite("max_memory_utilization",
                      &Options::max_memory_utilization_)
       .def_readwrite("enable_prefix_cache", &Options::enable_prefix_cache_)
+      .def_readwrite("enable_in_batch_prefix_cache",
+                     &Options::enable_in_batch_prefix_cache_)
+      .def_readwrite("enable_control_h2d_block_num",
+                     &Options::enable_control_h2d_block_num_)
       .def_readwrite("max_encoder_cache_size",
                      &Options::max_encoder_cache_size_)
       .def_readwrite("enable_return_mm_full_embeddings",
@@ -79,6 +83,8 @@ PYBIND11_MODULE(xllm_export, m) {
       .def_readwrite("speculative_algorithm", &Options::speculative_algorithm_)
       .def_readwrite("num_request_handling_threads",
                      &Options::num_request_handling_threads_)
+      .def_readwrite("num_response_handling_threads",
+                     &Options::num_response_handling_threads_)
       .def_readwrite("max_concurrent_requests",
                      &Options::max_concurrent_requests_)
       .def_readwrite("enable_json_object_output",

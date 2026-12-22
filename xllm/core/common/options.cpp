@@ -96,6 +96,8 @@ void Options::validate() const {
   CHECK_GT(block_size(), 0) << "block_size must be positive";
   CHECK_GT(chunked_match_frequency(), 0)
       << "chunked_match_frequency must be positive";
+  CHECK_GT(num_response_handling_threads(), 0)
+      << "num_response_handling_threads must be positive";
   CHECK_LE(static_cast<int64_t>(block_size()) * kv_split_size_effective(),
            std::numeric_limits<int32_t>::max())
       << "logical KV block size must fit in int32_t";
@@ -250,6 +252,7 @@ std::string Options::to_string() const {
      << ", max_cache_size: " << max_cache_size()
      << ", max_memory_utilization: " << max_memory_utilization()
      << ", enable_prefix_cache: " << enable_prefix_cache()
+     << ", enable_in_batch_prefix_cache: " << enable_in_batch_prefix_cache()
      << ", max_encoder_cache_size: " << max_encoder_cache_size()
      << ", enable_return_mm_full_embeddings: "
      << enable_return_mm_full_embeddings()
@@ -270,6 +273,7 @@ std::string Options::to_string() const {
      << speculative_suffix_max_cached_requests()
      << ", enable_mtp_draft_body_tp1: " << enable_mtp_draft_body_tp1()
      << ", num_request_handling_threads: " << num_request_handling_threads()
+     << ", num_response_handling_threads: " << num_response_handling_threads()
      << ", max_concurrent_requests: " << max_concurrent_requests()
      << ", enable_json_object_output: " << enable_json_object_output()
      << ", communication_backend: " << communication_backend().value_or("null")
@@ -306,6 +310,7 @@ std::string Options::to_string() const {
      << ", etcd_namespace: " << etcd_namespace().value_or("null")
      << ", enable_service_routing: " << enable_service_routing()
      << ", enable_kvcache_store: " << enable_kvcache_store()
+     << ", enable_control_h2d_block_num: " << enable_control_h2d_block_num()
      << ", prefetch_timeout: " << prefetch_timeout()
      << ", prefetch_batch_size: " << prefetch_batch_size()
      << ", layers_wise_copy_batchs: " << layers_wise_copy_batchs()

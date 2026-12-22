@@ -160,6 +160,8 @@ Options create_options(const std::string& instance_name, bool is_local) {
       .max_cache_size(kv_cache_config.max_cache_size())
       .max_memory_utilization(kv_cache_config.max_memory_utilization())
       .enable_prefix_cache(kv_cache_config.enable_prefix_cache())
+      .enable_in_batch_prefix_cache(
+          kv_cache_config.enable_in_batch_prefix_cache())
       .max_linear_state_cache_slots(
           kv_cache_config.max_linear_state_cache_slots())
       .max_tokens_per_batch(scheduler_config.max_tokens_per_batch())
@@ -178,6 +180,8 @@ Options create_options(const std::string& instance_name, bool is_local) {
       .enable_mtp_draft_body_tp1(speculative_config.enable_mtp_draft_body_tp1())
       .num_request_handling_threads(
           service_config.num_request_handling_threads())
+      .num_response_handling_threads(
+          service_config.num_response_handling_threads())
       .max_concurrent_requests(service_config.max_concurrent_requests())
       .enable_json_object_output(service_config.enable_json_object_output())
       .communication_backend(parallel_config.communication_backend())
@@ -227,6 +231,8 @@ Options create_options(const std::string& instance_name, bool is_local) {
       .enable_fabric_prefill_offload(
           kv_cache_store_config.enable_fabric_prefill_offload())
       .enable_kvcache_store(kv_cache_store_config.enable_kvcache_store())
+      .enable_control_h2d_block_num(
+          kv_cache_store_config.enable_control_h2d_block_num())
       .prefetch_timeout(kv_cache_store_config.prefetch_timeout())
       .prefetch_batch_size(kv_cache_store_config.prefetch_batch_size())
       .layers_wise_copy_batchs(kv_cache_store_config.layers_wise_copy_batchs())

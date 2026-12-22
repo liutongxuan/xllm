@@ -36,11 +36,9 @@ limitations under the License.
 #include "core/distributed_runtime/model_residency_coordinator.h"
 #include "core/distributed_runtime/runtime_options_creator.h"
 #include "core/framework/config/kv_cache_config.h"
-#include "core/framework/config/kv_cache_store_config.h"
 #include "core/framework/config/load_config.h"
 #include "core/framework/config/parallel_config.h"
 #include "core/framework/config/parallel_config_validation.h"
-#include "core/framework/config/service_config.h"
 #include "core/framework/config/speculative_config.h"
 #include "core/framework/model_loader/hf_model_config.h"
 #include "core/framework/multimodal/mm_codec.h"
@@ -279,13 +277,11 @@ VLMMaster::VLMMaster(const Options& options)
       .disable_graph_warmup(options_.disable_graph_warmup())
       .enable_fia_decode(engine_options.enable_fia_decode())
       .enable_prefix_cache(options_.enable_prefix_cache())
-      .enable_in_batch_prefix_cache(
-          KVCacheConfig::get_instance().enable_in_batch_prefix_cache())
+      .enable_in_batch_prefix_cache(options_.enable_in_batch_prefix_cache())
       .max_tokens_per_batch(options_.max_tokens_per_batch())
       .max_seqs_per_batch(options_.max_seqs_per_batch())
       .max_concurrent_requests(options_.max_concurrent_requests())
-      .num_response_handling_threads(
-          ServiceConfig::get_instance().num_response_handling_threads())
+      .num_response_handling_threads(options_.num_response_handling_threads())
       .request_queue_size(options_.request_queue_size())
       .max_tokens_per_chunk_for_prefill(
           options_.max_tokens_per_chunk_for_prefill())
@@ -315,8 +311,7 @@ VLMMaster::VLMMaster(const Options& options)
       .enable_profile_step_time(options_.enable_profile_step_time())
       .enable_profile_token_budget(options_.enable_profile_token_budget())
       .enable_latency_aware_schedule(options_.enable_latency_aware_schedule())
-      .enable_control_h2d_block_num(
-          KVCacheStoreConfig::get_instance().enable_control_h2d_block_num())
+      .enable_control_h2d_block_num(options_.enable_control_h2d_block_num())
       .profile_max_prompt_length(options_.profile_max_prompt_length())
       .enable_profile_kv_blocks(options_.enable_profile_kv_blocks())
       .disable_ttft_profiling(options_.disable_ttft_profiling())

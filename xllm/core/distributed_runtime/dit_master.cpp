@@ -27,7 +27,6 @@ limitations under the License.
 #include "common/metrics.h"
 #include "core/framework/config/dit_config.h"
 #include "core/framework/config/parallel_config_validation.h"
-#include "core/framework/config/service_config.h"
 #include "dit_engine.h"
 #include "framework/request/dit_request.h"
 #include "runtime/options.h"
@@ -103,8 +102,7 @@ DiTMaster::DiTMaster(const Options& options) : Master(options) {
 
   DiTScheduler::Options scheduler_options;
   scheduler_options.max_request_per_batch(options.max_requests_per_batch())
-      .num_response_handling_threads(
-          ServiceConfig::get_instance().num_response_handling_threads())
+      .num_response_handling_threads(options_.num_response_handling_threads())
       .disable_log_stats(options.disable_log_stats());
 
   scheduler_ = create_dit_scheduler(dit_engine_.get(), scheduler_options);
